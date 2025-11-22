@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova - Your AI Friend</title>
+    <style>
+        :root {
+            --friend-bubble: #1976D2; /* Blue */
+            --user-bubble: #E0E0E0; /* Light Gray */
+            --background: #F4F6F9;
+            --text-color: #333;
+            --border-radius: 20px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 90vh;
+            background-color: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #chat-header {
+            background-color: var(--friend-bubble);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        #messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .friend {
+            justify-content: flex-start;
+        }
+
+        .user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            padding: 10px 15px;
+            max-width: 75%;
+            border-radius: var(--border-radius);
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .friend .bubble {
+            background-color: var(--friend-bubble);
+            color: white;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user .bubble {
+            background-color: var(--user-bubble);
+            color: var(--text-color);
+            border-bottom-right-radius: 5px;
+        }
+
+        #input-area {
+            display: flex;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        #user-input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            margin-right: 10px;
+            font-size: 1em;
+            outline: none;
+        }
+
+        #send-button {
+            background-color: var(--friend-bubble);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #send-button:hover {
+            background-color: #1565C0;
+        }
+
+        /* Image Bubble Styling */
+        .image-container {
+            margin-top: 10px;
+            padding: 5px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .download-btn {
+            background-color: #4CAF50; /* Green */
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .download-btn:hover {
+            background-color: #43A047;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div id="chat-header">Nova, The AI Friend</div>
+    <div id="messages">
+        <div class="message friend">
+            <div class="bubble">Hey! 👋 What's up? I'm Nova. I can chat, remember stuff, or even draw things for you. Just ask!</div>
+        </div>
+    </div>
+    <div id="input-area">
+        <input type="text" id="user-input" placeholder="Type a message or image request...">
+        <button id="send-button" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    const messagesDiv = document.getElementById('messages');
+    const userInput = document.getElementById('user-input');
+
+    // --- Core Functions ---
+
+    /**
+     * Adds a message bubble to the chat interface.
+     * @param {string} content - The text or image HTML content.
+     * @param {string} sender - 'user' or 'friend'.
+     */
+    function addMessage(content, sender) {
+        const messageElement = document.createElement('div');
+        messageElement.classList.add('message', sender);
+
+        const bubbleElement = document.createElement('div');
+        bubbleElement.classList.add('bubble');
+        bubbleElement.innerHTML = content;
+        
+        messageElement.appendChild(bubbleElement);
+        messagesDiv.appendChild(messageElement);
+
+        // Scroll to the latest message
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    /**
+     * Simulates the Gemini API call and handles the response.
+     * In a real app, this would be an AJAX call to your backend server.
+     * @param {string} prompt - The user's input text.
+     */
+    async function getFriendResponse(prompt) {
+        // 1. SIMULATE TYPING
+        addMessage('...', 'friend');
+        const tempBubble = messagesDiv.lastElementChild.querySelector('.bubble');
+        userInput.disabled = true;
+
+        // Simulate API latency (e.g., 1-2 seconds)
+        await new Promise(resolve => setTimeout(resolve, Math.random() * 1000 + 1000));
+
+        // Remove typing indicator
+        messagesDiv.removeChild(messagesDiv.lastElementChild);
+        userInput.disabled = false;
+        userInput.focus();
+
+        let friendResponse = '';
+        let imageContent = null;
+        
+        // --- LOGIC TO DETECT IMAGE REQUEST (Simulated) ---
+        const imageKeywords = ['draw', 'create an image of', 'generate a picture of', 'show me'];
+        const isImageRequest = imageKeywords.some(keyword => prompt.toLowerCase().includes(keyword));
+
+        if (isImageRequest) {
+            // 2. SIMULATE IMAGE GENERATION
+            friendResponse = "Ooh, a visual request! Let me see what I can whip up for you...";
+            
+            // Placeholder Image URL (Replace with actual Gemini Image API response)
+            // This example uses a small placeholder base64 image (a white square) for testing
+            const placeholderImageUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwAB/2+B2AAAAABJRU5ErkJggg=='; 
+
+            // In a real application, you'd replace placeholderImageUrl with the URL returned by the Image API.
+            imageContent = `
+                <div class="image-container">
+                    <img src="https://picsum.photos/400/300?random=${Math.random()}" alt="Generated Image">
+                    <button class="download-btn" onclick="downloadImage(this.previousElementSibling.src, 'Nova_Art.jpg')">Download Image</button>
+                </div>
+            `;
+            
+        } else {
+            // 3. SIMULATE CONVERSATIONAL RESPONSE
+            // Replace this simple logic with a real call to the Gemini Chat API in your backend!
+            const responses = [
+                "That's interesting! Tell me more about that.",
+                "Hmm, I'm not sure about that, but I can look it up!",
+                "Got it. How was the rest of your day?",
+                "Haha, that made me 'chuckle' (I'm an AI, but I get the sentiment).",
+                "I remember you mentioned that before! What's the latest?",
+                "If you want, I can try to draw something for you too!",
+            ];
+            friendResponse = responses[Math.floor(Math.random() * responses.length)];
+        }
+        
+        // 4. DISPLAY RESPONSE
+        addMessage(friendResponse, 'friend');
+        if (imageContent) {
+            addMessage(imageContent, 'friend');
+        }
+    }
+
+    /**
+     * Handles the user sending a message.
+     */
+    function sendMessage() {
+        const text = userInput.value.trim();
+        if (text === '') return;
+
+        addMessage(text, 'user');
+        userInput.value = ''; // Clear input field
+
+        getFriendResponse(text);
+    }
+
+    // --- Image Download Function (Client-Side) ---
+    function downloadImage(imageUrl, filename) {
+        // This is a standard way to trigger a client-side download from a URL.
+        const link = document.createElement('a');
+        link.href = imageUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        alert(`Downloaded image: ${filename}`);
+    }
+    
+    // --- Event Listeners ---
+    userInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+
+</script>
+
+</body>
+</html>
